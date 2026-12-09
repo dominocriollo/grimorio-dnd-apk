@@ -23,9 +23,11 @@ android {
         }
     }
     // Firma fija: Firebase reconoce la app por esta firma (SHA-1).
-    // La llave y su contraseña vienen de los "secrets" de GitHub (ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD).
+    // La llave (grimorio.jks) y su contraseña (firma.properties) están en este repositorio privado.
     def llave = file('grimorio.jks')
-    def clave = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+    def props = new Properties()
+    if (file('firma.properties').exists()) { file('firma.properties').withInputStream { props.load(it) } }
+    def clave = System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: props.getProperty('password')
     signingConfigs {
         grimorio {
             if (llave.exists() && clave) {

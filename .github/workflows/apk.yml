@@ -31,24 +31,16 @@ jobs:
       - name: Copiar la app al proyecto Android
         run: npm run sync
 
-      - name: Poner la llave de firma
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > android/app/grimorio.jks
-            echo "Llave de firma lista"
-          else
-            echo "::warning::Falta el secret ANDROID_KEYSTORE_BASE64: el APK se firma con una llave temporal y el login con Google no va a funcionar."
-          fi
-
       - name: Compilar el APK
         working-directory: android
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+
+      - name: Verificar la firma (SHA-1 registrado en Firebase)
+        run: |
+          keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -q "C5:F5:F0:AF:28:87:9E:B7:43:88:B1:DE:03:CA:1B:C9:F5:2A:B1:60" \
+            || { echo "::error::El APK no tiene la firma registrada en Firebase"; exit 1; }
 
       - name: Renombrar el APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Grimorio-DnD.apk
