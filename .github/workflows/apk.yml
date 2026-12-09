@@ -1,0 +1,56 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Copiar la app al proyecto Android
+        run: npm run sync
+
+      - name: Compilar el APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renombrar el APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Grimorio-DnD.apk
+
+      - name: Guardar el APK en la ejecución
+        uses: actions/upload-artifact@v7
+        with:
+          name: Grimorio-DnD-apk
+          path: Grimorio-DnD.apk
+
+      - name: Publicar el APK en "Releases"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima --yes --cleanup-tag || true
+          gh release create ultima Grimorio-DnD.apk \
+            --title "Grimorio D&D (última versión)" \
+            --notes "APK compilado automáticamente desde el commit ${GITHUB_SHA::7}. Descargá Grimorio-DnD.apk y abrilo en tu celular."
