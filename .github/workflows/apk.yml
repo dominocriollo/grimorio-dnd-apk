@@ -31,8 +31,21 @@ jobs:
       - name: Copiar la app al proyecto Android
         run: npm run sync
 
+      - name: Poner la llave de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/app/grimorio.jks
+            echo "Llave de firma lista"
+          else
+            echo "::warning::Falta el secret ANDROID_KEYSTORE_BASE64: el APK se firma con una llave temporal y el login con Google no va a funcionar."
+          fi
+
       - name: Compilar el APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon

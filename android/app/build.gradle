@@ -22,7 +22,26 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Firma fija: Firebase reconoce la app por esta firma (SHA-1).
+    // La llave y su contraseña vienen de los "secrets" de GitHub (ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD).
+    def llave = file('grimorio.jks')
+    def clave = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+    signingConfigs {
+        grimorio {
+            if (llave.exists() && clave) {
+                storeFile llave
+                storePassword clave
+                keyAlias 'grimorio'
+                keyPassword clave
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (llave.exists() && clave) {
+                signingConfig signingConfigs.grimorio
+            }
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
