@@ -24,11 +24,12 @@ También podés compilar a mano: **Actions** → **Compilar APK** → **Run work
 ## Notas
 
 - Los personajes se guardan en el celular (almacenamiento local de la app).
-- El inicio de sesión de Claude no funciona dentro del APK, por eso el botón está oculto. Para guardar en la nube con Google haría falta conectar Firebase.
+- Al abrir la app aparece la carátula y, la primera vez, la bienvenida: crear cuenta (Google o email) o entrar como invitado. Con cuenta, los héroes se guardan en la nube (Firebase).
 - Sin internet la app funciona igual; solo cambian las tipografías.
 
 ## Para quien programe
 
 - `app-src/grimorio.html`: la app original.
+- `app-src/bienvenida.js`: carátula y pantalla de bienvenida del APK (Google, registro con email dentro de la app, o invitado). Usa `app-src/logo.svg` y la tipografía `app-src/cinzel.woff2`.
 - `scripts/preparar.js`: la copia a `www/index.html` y le agrega `app-src/firebase-puente.js` (login con Google y Firestore) si existe `android/app/google-services.json`.
 - `android/`: proyecto Android generado con Capacitor 9 (`npm run sync` lo actualiza; requiere Node 24).

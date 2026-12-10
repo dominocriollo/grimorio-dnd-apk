@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bvlfa" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#3a1a6e"/><stop offset=".6" stop-color="#1c0f33"/><stop offset="1" stop-color="#0d0717"/>
+    </radialGradient>
+    <radialGradient id="bvlga" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#b98cff" stop-opacity=".75"/><stop offset=".5" stop-color="#7b3fe4" stop-opacity=".25"/><stop offset="1" stop-color="#7b3fe4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bvloa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe3a1"/><stop offset=".55" stop-color="#e0a94a"/><stop offset="1" stop-color="#a8701f"/>
+    </linearGradient>
+    <linearGradient id="bvld1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7a2ff"/><stop offset="1" stop-color="#7a3ee0"/></linearGradient>
+    <linearGradient id="bvld2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e55ef"/><stop offset="1" stop-color="#4b1fa0"/></linearGradient>
+    <linearGradient id="bvld3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d2bb8"/><stop offset="1" stop-color="#2c0f66"/></linearGradient>
+    <linearGradient id="bvlpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ead2"/><stop offset="1" stop-color="#d9c39a"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bvlfa)"/>
+  <circle cx="256" cy="205" r="175" fill="url(#bvlga)"/>
+  <!-- libro abierto -->
+  <g stroke="url(#bvloa)" stroke-width="6" stroke-linejoin="round">
+    <path d="M256 352c-44-26-100-32-164-18v86c64-14 120-8 164 18z" fill="url(#bvlpg)"/>
+    <path d="M256 352c44-26 100-32 164-18v86c-64-14-120-8-164 18z" fill="url(#bvlpg)"/>
+  </g>
+  <path d="M256 352v86" stroke="#a8701f" stroke-width="5"/>
+  <g stroke="#b79a6a" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8">
+    <path d="M118 362c38-7 74-4 108 9M118 384c38-7 74-4 108 9M118 406c38-7 74-4 108 9"/>
+    <path d="M394 362c-38-7-74-4-108 9M394 384c-38-7-74-4-108 9M394 406c-38-7-74-4-108 9"/>
+  </g>
+  <!-- d20 -->
+  <g stroke="url(#bvloa)" stroke-width="5" stroke-linejoin="round">
+    <path d="M256 74 360 134 256 150z" fill="url(#bvld2)"/>
+    <path d="M256 74 152 134 256 150z" fill="url(#bvld1)"/>
+    <path d="M152 134 256 150 196 252z" fill="url(#bvld1)"/>
+    <path d="M360 134 256 150 316 252z" fill="url(#bvld2)"/>
+    <path d="M152 134 152 254 196 252z" fill="url(#bvld2)"/>
+    <path d="M360 134 360 254 316 252z" fill="url(#bvld3)"/>
+    <path d="M152 254 256 314 196 252z" fill="url(#bvld3)"/>
+    <path d="M360 254 256 314 316 252z" fill="url(#bvld3)"/>
+    <path d="M196 252 316 252 256 314z" fill="url(#bvld3)"/>
+    <path d="M256 150 316 252 196 252z" fill="url(#bvld1)"/>
+  </g>
+  <text x="256" y="228" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="800" font-size="50" fill="#fff6dd" stroke="#3b1580" stroke-width="2" paint-order="stroke">20</text>
+  <!-- chispas -->
+  <g fill="#ffe3a1">
+    <path d="M96 120l6 16 16 6-16 6-6 16-6-16-16-6 16-6z"/>
+    <path d="M420 96l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+    <path d="M432 250l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" opacity=".8"/>
+    <path d="M82 262l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" opacity=".7"/>
+  </g>
+</svg>

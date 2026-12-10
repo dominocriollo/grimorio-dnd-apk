@@ -6,6 +6,16 @@
   if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform()) return;
   var Auth = Cap.registerPlugin('FirebaseAuthentication');
   var Fs = Cap.registerPlugin('FirebaseFirestore');
+  window.__grimAuth = Auth; // lo usa la pantalla de bienvenida
+
+  // Avatar con la inicial, para cuentas sin foto (las creadas con email).
+  function avatar(nombre) {
+    var l = (nombre || '?').trim().charAt(0).toUpperCase() || '?';
+    l = l.replace(/[&<>"']/g, '');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#6d3fe0"/>' +
+      '<text x="32" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="32" font-weight="700" fill="#fff">' + l + '</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
 
   function usuarioActual() {
     return Auth.getCurrentUser().then(function (r) { return r && r.user; }).catch(function () { return null; });
@@ -35,7 +45,7 @@
         if (que === 'user') {
           return {
             id: function () { return Promise.resolve(u.uid); },
-            me: function () { return Promise.resolve({ name: u.displayName || u.email || '', avatarUrl: u.photoUrl || '' }); }
+            me: function () { var n = u.displayName || (u.email ? u.email.split('@')[0] : ''); return Promise.resolve({ name: n, avatarUrl: u.photoUrl || avatar(n) }); }
           };
         }
         if (que === 'db') return { collection: coleccion };
