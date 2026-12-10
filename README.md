@@ -30,5 +30,5 @@ También podés compilar a mano: **Actions** → **Compilar APK** → **Run work
 ## Para quien programe
 
 - `app-src/grimorio.html`: la app original.
-- `scripts/preparar.js`: la copia a `www/index.html` y oculta el botón de login.
+- `scripts/preparar.js`: la copia a `www/index.html` y le agrega `app-src/firebase-puente.js` (login con Google y Firestore) si existe `android/app/google-services.json`.
 - `android/`: proyecto Android generado con Capacitor 9 (`npm run sync` lo actualiza; requiere Node 24).

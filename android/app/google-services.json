@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "285008060238",
+    "project_id": "grimorio-73e4a",
+    "storage_bucket": "grimorio-73e4a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:285008060238:android:7dc09fcffb75fa208dc81f",
+        "android_client_info": {
+          "package_name": "com.dominocriollo.grimorio"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "285008060238-buqv6rer1ssmm63ub9lirj4v1uli27gj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dominocriollo.grimorio",
+            "certificate_hash": "c5f5f0af28879eb74388b1de03ca1bc9f52ab160"
+          }
+        },
+        {
+          "client_id": "285008060238-lc4tk5q09fbhe0vulq7qm34c7qugml71.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBeAUhGJeXlpyrefwnYnYfWu1z4CDlbYOM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "285008060238-lc4tk5q09fbhe0vulq7qm34c7qugml71.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
