@@ -4,6 +4,20 @@
 // o entrar como invitado. Todo ocurre dentro de la app, sin abrir el navegador.
 // preparar.js reemplaza los marcadores LOGO y FONT por el logo (SVG) y la tipografía Cinzel.
 (function () {
+  // Si algo falla al arrancar y la pantalla queda vacía, mostrar el error para poder arreglarlo.
+  var errores = [];
+  window.addEventListener('error', function (e) {
+    errores.push((e.message || 'Error') + (e.lineno ? ' (línea ' + e.lineno + ':' + e.colno + ')' : ''));
+  });
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (document.querySelector('.view.on') || !errores.length) return;
+      var d = document.createElement('div');
+      d.setAttribute('style', 'position:fixed;left:12px;right:12px;top:40%;z-index:2147483600;background:#2a0c10;color:#ffd6d6;border:1px solid #ff8a8a;border-radius:16px;padding:14px 16px;font:14px/1.4 system-ui,sans-serif');
+      d.textContent = 'La app no pudo arrancar. Saca una captura de este mensaje: ' + errores.slice(0, 3).join(' | ');
+      document.body.appendChild(d);
+    }, 3500);
+  });
   var Auth = window.__grimAuth || window.__bvAuth;
   if (!Auth) return;
   var LOGO = __LOGO__;

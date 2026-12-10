@@ -857,14 +857,14 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(
 (function(){
   const btn=$('#qmic'),box=btn.parentNode;const LANG='es-AR';
   const Cap=window.Capacitor,nativo=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
-  const SR=nativo?Cap.registerPlugin('SpeechRecognition'):null;
+  let SR=null;try{SR=nativo?Cap.registerPlugin('SpeechRecognition'):null}catch(_){}
   const WSR=!nativo&&(window.SpeechRecognition||window.webkitSpeechRecognition);
   let oyendo=false,rec=null;
   const mostrar=()=>{btn.hidden=false;box.classList.add('conmic')};
   const estado=on=>{oyendo=on;btn.classList.toggle('on',on);btn.setAttribute('aria-label',on?'Dejar de escuchar':'Buscar por voz')};
   const usar=t=>{t=String(t||'').trim().replace(/[.!?¡¿]+$/,'');if(!t){toast('No te entendí, probá de nuevo');return}
     $('#q').value=t;search();bhAddQ(t)};
-  if(SR){SR.available().then(r=>{if(r&&r.available)mostrar()}).catch(()=>{})}
+  if(SR){try{SR.available().then(r=>{if(r&&r.available)mostrar()}).catch(()=>{})}catch(_){}}
   else if(WSR)mostrar();
   btn.addEventListener('click',async()=>{
     if(SR){
