@@ -201,6 +201,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red) !im
 .sbox input{border-radius:18px !important;min-height:54px}
 .res{background:color-mix(in srgb,var(--card) 72%,transparent) !important;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent) !important;border-radius:18px !important;box-shadow:none !important;transition:transform .12s,border-color .12s}
 .res:hover{border-color:var(--red) !important}.res:active{transform:scale(.985)}
+.sbox .mic{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);cursor:pointer;padding:0}
+.sbox .mic svg{position:static;width:22px;height:22px;color:currentColor}
+.sbox .mic[hidden]{display:none}
+.sbox.conmic input{padding-right:56px}
+.sbox .mic.on{background:var(--red);color:#fff;animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 55%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+@media(prefers-reduced-motion:reduce){.sbox .mic.on{animation:none}}
 .res .t{font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:17px}
 mark{background:color-mix(in srgb,var(--fill) 35%,transparent);color:inherit}
 .pg{border-radius:999px;background:linear-gradient(135deg,var(--fill),color-mix(in srgb,var(--fill) 60%,#000))}
@@ -423,6 +430,7 @@ nav.tabs .ind{left:4px;width:calc(20% - 8px);transform:translateX(calc(var(--ti,
   <div class="sbox">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
     <input id="q" type="search" placeholder="Busca un conjuro, dote, estado, regla…" autocomplete="off" enterkeyhint="search" aria-label="Buscar en el Manual del Jugador">
+    <button class="mic" id="qmic" type="button" hidden aria-label="Buscar por voz" title="Buscar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   </div>
   <div class="chips" id="cats"></div>
   <div class="spf" id="spf" hidden>
@@ -845,6 +853,41 @@ $('#results').addEventListener('click',e=>{
   const b=e.target.closest('.res');if(b)openEntry(DATA[+b.dataset.i])});
 let qT,qH;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(search,140);clearTimeout(qH);qH=setTimeout(()=>{const v=$('#q').value.trim();if(v.length>=3&&$('#results .res'))bhAddQ(v)},1800)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#q').blur();search();bhAddQ($('#q').value)}});
+// Búsqueda por voz: en el APK usa el reconocimiento nativo de Android; en el navegador, la Web Speech API.
+(function(){
+  const btn=$('#qmic'),box=btn.parentNode;const LANG='es-AR';
+  const Cap=window.Capacitor,nativo=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
+  const SR=nativo?Cap.registerPlugin('SpeechRecognition'):null;
+  const WSR=!nativo&&(window.SpeechRecognition||window.webkitSpeechRecognition);
+  let oyendo=false,rec=null;
+  const mostrar=()=>{btn.hidden=false;box.classList.add('conmic')};
+  const estado=on=>{oyendo=on;btn.classList.toggle('on',on);btn.setAttribute('aria-label',on?'Dejar de escuchar':'Buscar por voz')};
+  const usar=t=>{t=String(t||'').trim().replace(/[.!?¡¿]+$/,'');if(!t){toast('No te entendí, probá de nuevo');return}
+    $('#q').value=t;search();bhAddQ(t)};
+  if(SR){SR.available().then(r=>{if(r&&r.available)mostrar()}).catch(()=>{})}
+  else if(WSR)mostrar();
+  btn.addEventListener('click',async()=>{
+    if(SR){
+      if(oyendo)return;
+      try{
+        let p=await SR.checkPermissions();
+        if(p.speechRecognition!=='granted')p=await SR.requestPermissions();
+        if(p.speechRecognition!=='granted'){toast('Activá el permiso del micrófono para buscar por voz');return}
+        estado(true);
+        const r=await SR.start({language:LANG,maxResults:3,prompt:'Decí qué querés buscar',popup:true,partialResults:false});
+        usar(r&&r.matches&&r.matches[0]);
+      }catch(e){const m=String(e&&e.message||e);if(!/^0$|cancel|No match|didn.t understand/i.test(m))toast('No se pudo usar el micrófono');}
+      finally{estado(false)}
+      return}
+    if(!WSR)return;
+    if(oyendo&&rec){rec.stop();return}
+    rec=new WSR();rec.lang=LANG;rec.interimResults=true;rec.maxAlternatives=1;let fin='';
+    rec.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;$('#q').value=t;fin=t;if(e.results[e.results.length-1].isFinal)search()};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Activá el permiso del micrófono para buscar por voz');else if(e.error!=='no-speech'&&e.error!=='aborted')toast('No se pudo usar el micrófono')};
+    rec.onend=()=>{estado(false);rec=null;if(fin)usar(fin)};
+    try{rec.start();estado(true)}catch(_){estado(false)}
+  });
+})();
 
 function bodyHTML(b,toks,skipHdr){
   let lines=b.split('\n');
