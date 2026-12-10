@@ -27,6 +27,7 @@
     '#bv .sub{font:700 13px Inter,sans-serif;letter-spacing:.42em;color:#e0a94a;margin-top:8px;padding-left:.42em}' +
     '#bv .tl{color:#b5a7cc;font-size:14.5px;margin:16px auto 0;max-width:300px}' +
     '#bv .s{justify-content:center}' +
+    '#bv .hola{color:#e0a94a;font-weight:600;font-size:14.5px;margin:18px 0 0;min-height:22px}' +
     '#bv .s .lg{width:180px;height:180px;animation:bvin .9s cubic-bezier(.2,1.4,.4,1) both}' +
     '#bv .s .ttl{margin-top:26px}' +
     '#bv .torch{position:fixed;top:22%;width:10px;height:28px;border-radius:3px;background:#3b2a1a}' +
@@ -78,6 +79,7 @@
       '<span class="torch l"><i></i></span><span class="torch r"><i></i></span>' +
       L() + '<p class="ttl">GRIMORIO</p><div class="sub">D&amp;D 2024</div>' +
       '<p class="tl">Tus héroes, tus conjuros y todas las reglas, en el bolsillo.</p>' +
+      '<p class="hola"></p>' +
       '<div class="dots"><i></i><i></i><i></i></div>' +
     '</section>' +
     '<section class="sc w">' +
@@ -189,7 +191,7 @@
     } else if (a === 'crear' || a === 'entrar') {
       if ($('.f') && bv.getAttribute('data-v') === 'f') modo(a); else abrirForm(a);
     } else if (a === 'invitado') {
-      ls(K_INV, '1'); ss(K_VISTO, '1'); cerrar();
+      ls(K_INV, '1'); cerrar();
     } else if (a === 'volver') {
       if (history.state && history.state.bv === 'f') history.back(); else if (desdeApp) cerrar(); else ver('w');
     } else if (a === 'ojo') {
@@ -207,16 +209,26 @@
     if (desdeApp) cerrar(); else ver('w');
   });
 
-  // Inicio: carátula, y después la bienvenida si hace falta.
+  // Inicio: la carátula aparece cada vez que se abre la app (salvo al recargar justo
+  // después de iniciar sesión). Dura unos segundos o hasta que se la toca.
   var conCaratula = !ss(K_VISTO);
+  try { sessionStorage.removeItem(K_VISTO); } catch (_) {}
   if (conCaratula) ver('s');
-  var espera = new Promise(function (r) { setTimeout(r, conCaratula ? 1600 : 0); });
+  var espera = new Promise(function (r) {
+    if (!conCaratula) return r();
+    setTimeout(r, 2800);
+    bv.querySelector('.s').addEventListener('click', r);
+  });
   var usuario = Promise.race([
     Auth.getCurrentUser().then(function (r) { return r && r.user; }).catch(function () { return null; }),
     new Promise(function (r) { setTimeout(function () { r(null); }, 5000); })
   ]);
+  usuario.then(function (u) {
+    if (!u || !bv) return;
+    var n = u.displayName || (u.email ? u.email.split('@')[0] : '');
+    var h = bv.querySelector('.hola'); if (h) h.textContent = 'Hola de nuevo' + (n ? ', ' + n : '') + '. Toca para entrar.';
+  });
   Promise.all([usuario, espera]).then(function (r) {
-    ss(K_VISTO, '1');
     if (r[0] || ls(K_INV)) cerrar(); else ver('w');
   });
 
