@@ -362,7 +362,21 @@ nav.tabs .ind{left:4px;width:calc(20% - 8px);transform:translateX(calc(var(--ti,
 .rollbtn.go svg{animation:spin .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes spin{to{transform:rotate(720deg)}}
 .dpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.dres{text-align:center;min-height:150px}
+.dres{text-align:center;min-height:150px;padding-bottom:16px;overflow:hidden}
+.dres::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 45% at 50% 38%,color-mix(in srgb,var(--fill) 24%,transparent),transparent 75%)}
+.dres>*{position:relative}
+.dstage{display:grid;place-items:center;height:150px;margin:6px 0 2px;perspective:600px}
+.bigdie{width:118px;height:118px;filter:drop-shadow(0 14px 22px color-mix(in srgb,var(--fill) 60%,transparent));animation:idle 6s ease-in-out infinite}
+.bigdie svg{width:100%;height:100%;overflow:visible}
+.bdl{fill:none;stroke:color-mix(in srgb,var(--fill) 40%,#fff);stroke-width:1;stroke-linejoin:round;opacity:.55}
+.bdt{font-size:11px}
+.bigdie.roll{animation:bigroll .75s cubic-bezier(.2,.8,.2,1)}
+@keyframes idle{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-8px) rotate(8deg)}}
+@keyframes bigroll{0%{transform:rotate(0) scale(1)}40%{transform:rotate(400deg) scale(.8)}100%{transform:rotate(720deg) scale(1)}}
+.dres .dies{margin-top:6px;min-height:0}
+.dres .die{width:58px;height:58px;font-size:19px}
+.dres-roll{margin-top:22px}
+.dres.rolled .dstage{display:none}
 .dtot{font:800 64px/1 Outfit,system-ui,sans-serif;margin:6px 0 2px;background:linear-gradient(180deg,var(--ink),color-mix(in srgb,var(--fill) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
 .dtot.crit{background:linear-gradient(180deg,#fff6c2,#ffb300);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 18px #ffb30099);animation:bump .6s ease}
 .dtot.fum{background:linear-gradient(180deg,#ff9a9a,#d11);-webkit-background-clip:text;background-clip:text;animation:shake .5s ease}
@@ -383,7 +397,7 @@ nav.tabs .ind{left:4px;width:calc(20% - 8px);transform:translateX(calc(var(--ti,
 .dhist li div{flex:1;min-width:0}.dhist li span{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dhist li em{font-style:normal;color:var(--mute);font-size:11px}
 .dpool{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:8px}
-@media(prefers-reduced-motion:reduce){.die,.dtot,.rollbtn.go svg{animation:none !important}}
+@media(prefers-reduced-motion:reduce){.die,.dtot,.rollbtn.go svg,.bigdie{animation:none !important}}
 </style>
 </head>
 <body>
@@ -398,9 +412,11 @@ nav.tabs .ind{left:4px;width:calc(20% - 8px);transform:translateX(calc(var(--ti,
 <section class="view" id="v-dados">
   <div class="card dres" id="dres" aria-live="polite">
     <div class="dlab" id="dlab">Elige tus dados y tira</div>
-    <div class="dtot" id="dtot">–</div>
+    <div class="dstage" id="dstage" aria-hidden="true"><div class="bigdie" id="bigdie"><svg viewBox="0 0 48 48"><path class="dsh" d="M24 2 44 13v22L24 46 4 35V13z"/><path class="bdl" d="M24 2v10M44 13l-9 3M44 35l-9-3M24 46v-9M4 35l9-3M4 13l9 3M24 12l11 4v16l-11 5-11-5V16z"/><text class="dsh-t bdt" id="bigdn" x="24" y="25">20</text></svg></div></div>
+    <div class="dtot" id="dtot" hidden>–</div>
     <div class="dlab" id="ddet"></div>
     <div class="dies" id="dies"></div>
+    <button class="rollbtn dres-roll" id="droll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2v6M3 7l9 1 9-1M12 8l-6 9h12z"/></svg>¡Tirar!</button>
   </div>
   <div class="card">
     <h2>Bandeja de dados</h2>
@@ -412,7 +428,6 @@ nav.tabs .ind{left:4px;width:calc(20% - 8px);transform:translateX(calc(var(--ti,
       <div class="seg" id="dadv"><button data-adv="" class="on">Normal</button><button data-adv="v">Ventaja</button><button data-adv="d">Desventaja</button></div>
     </div>
     <div class="dform"><input id="dfx" placeholder="Ej: 2d6+3, 4d6kh3, 1d20+5" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Fórmula de dados"><button class="btn ghost" id="dclr">Limpiar</button></div>
-    <button class="rollbtn" id="droll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2v6M3 7l9 1 9-1M12 8l-6 9h12z"/></svg>¡Tirar!</button>
     <div class="dpre" id="dpre"></div>
   </div>
   <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Historial</h2><button class="btn sm ghost" id="dhclr">Borrar</button></div><ul class="dhist" id="dhist" style="margin-top:10px"></ul></div>
@@ -1131,6 +1146,7 @@ function doRoll(fx){
 }
 function showRoll(fx,total,dice,det,crit,fum){
   const btn=$('#droll');btn.classList.remove('go');void btn.offsetWidth;btn.classList.add('go');
+  $('#dres').classList.add('rolled');$('#dtot').hidden=false;
   try{navigator.vibrate&&navigator.vibrate(crit?[30,40,30,40,80]:fum?[120]:[15,30,15])}catch(_){}
   if(ac()){SFX.dado.play(MASTER,1);if(crit)setTimeout(()=>SFX.critico.play(MASTER,.9),450);if(fum)setTimeout(()=>SFX.fallo.play(MASTER,.8),450)}
   $('#dlab').innerHTML=crit?'<b>¡CRÍTICO! 20 natural</b>':fum?'<b>¡Pifia! 1 natural</b>':'Resultado de <b>'+esc(fx)+'</b>';
