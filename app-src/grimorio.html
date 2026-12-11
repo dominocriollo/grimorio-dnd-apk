@@ -172,6 +172,8 @@ dialog::backdrop{background:#0008}
 .sync{font-size:12px;opacity:.85}
 .spf{display:flex;gap:8px;margin-bottom:8px}
 .spf select{min-height:40px;padding:6px 8px;font-size:15px}
+#ident select{font-size:14px;padding-left:8px;padding-right:4px;text-overflow:ellipsis}
+#ident select:disabled{opacity:.55}
 
 /* ===== Rediseño moderno: vidrio, degradados y brillo del color elegido ===== */
 :root[data-tema=light]{--bg:#f3f4f8;--card:#ffffff;--ink:#14151b;--mute:#5c6070;--line:#e2e4ec;--stone:#f3f4f8;--iron:#c9ccd8}
@@ -582,6 +584,44 @@ function F(path,label,type='text',cls=''){
   const v=path.split('.').reduce((o,k)=>o?.[k],C());
   return `<label class="f ${cls}">${label}<input type="${type}" data-p="${path}" value="${esc(v)}"${type==='number'?' inputmode="numeric"':''}></label>`;
 }
+/* ---------- opciones del Manual del Jugador 2024 ---------- */
+const OPC={
+ clase:{'Bárbaro':['Senda del árbol del mundo','Senda del berserker','Senda del corazón salvaje','Senda del fanático'],
+  'Bardo':['Colegio de la danza','Colegio del conocimiento','Colegio del glamour','Colegio del valor'],
+  'Brujo':['Patrón celestial','Patrón feérico','Patrón infernal','Patrón primigenio'],
+  'Clérigo':['Dominio de la guerra','Dominio de la luz','Dominio de la vida','Dominio del engaño'],
+  'Druida':['Círculo de la luna','Círculo de la tierra','Círculo de las estrellas','Círculo del mar'],
+  'Explorador':['Acechador en la penumbra','Cazador','Errante feérico','Señor de las bestias'],
+  'Guerrero':['Caballero arcano','Campeón','Guerrero psiónico','Maestro del combate'],
+  'Hechicero':['Hechicería aberrante','Hechicería de magia salvaje','Hechicería dracónica','Hechicería mecánica'],
+  'Mago':['Abjurador','Adivino','Evocador','Ilusionista'],
+  'Monje':['Guerrero de la mano abierta','Guerrero de la misericordia','Guerrero de la sombra','Guerrero de los elementos'],
+  'Paladín':['Juramento de entrega','Juramento de gloria','Juramento de los antiguos','Juramento de venganza'],
+  'Pícaro':['Asesino','Embaucador arcano','Ladrón','Rebanaalmas']},
+ especie:{'Aasimar':[],'Dracónido':['Azul','Blanco','Bronce','Cobre','Negro','Oro','Oropel','Plata','Rojo','Verde'],
+  'Elfo':['Alto elfo','Drow','Elfo de los bosques'],'Enano':[],'Gnomo':['Gnomo de las rocas','Gnomo de los bosques'],
+  'Goliat':['Gigante de fuego','Gigante de las colinas','Gigante de las nubes','Gigante de escarcha','Gigante de piedra','Gigante de las tormentas'],
+  'Humano':[],'Mediano':[],'Orco':[],'Tiefling':['Abisal','Ctónico','Infernal']},
+ trasfondo:['Acólito','Animador','Artesano','Campesino','Charlatán','Comerciante','Criminal','Ermitaño','Erudito','Escriba','Guardia','Guía','Marinero','Noble','Soldado','Vagabundo'],
+ alineamiento:['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado']};
+const LIN_LBL={'Dracónido':'Linaje dracónico','Elfo':'Linaje élfico','Gnomo':'Linaje gnomo','Goliat':'Linaje gigante','Tiefling':'Legado infernal'};
+const keyOf=(list,v)=>list.find(o=>norm(o)===norm(v));
+function subOpts(c){const k=keyOf(Object.keys(OPC.clase),c.clase);return k?OPC.clase[k]:[]}
+function linOpts(c){const k=keyOf(Object.keys(OPC.especie),c.especie);return k?OPC.especie[k]:[]}
+/* Desplegable: si la ficha ya tenía un valor escrito a mano que no está en el libro, se conserva como opción. */
+function S(path,label,opts,{ph='Elegí…',dis=false,note=''}={}){
+  const v=C()[path]||'';const m=v?keyOf(opts,v):'';
+  const extra=v&&!m?`<option value="${esc(v)}" selected>${esc(v)} (personalizado)</option>`:'';
+  return `<label class="f">${label}<select data-p="${path}"${dis?' disabled':''}><option value="">${esc(ph)}</option>${extra}${opts.map(o=>`<option value="${esc(o)}"${o===m?' selected':''}>${esc(o)}</option>`).join('')}</select>${note?`<span class="note" style="font-weight:400;font-size:12px">${esc(note)}</span>`:''}</label>`;
+}
+function identSel(){
+  const c=C(),subs=subOpts(c),lins=linOpts(c),lv=Number(c.nivel)||1;
+  const subDis=!c.subclase&&(!subs.length||lv<3);
+  const subPh=!c.clase?'Elegí una clase primero':!subs.length?'—':lv<3?'Se elige en nivel 3':'Elegí…';
+  const ek=keyOf(Object.keys(OPC.especie),c.especie);
+  return `${F('nombre','Nombre','text')}${F('nivel','Nivel','number')}${S('clase','Clase',Object.keys(OPC.clase))}${S('subclase','Subclase',subs,{ph:subPh,dis:subDis})}
+   ${S('especie','Especie',Object.keys(OPC.especie))}${lins.length||c.linaje?S('linaje',LIN_LBL[ek]||'Linaje',lins):''}${S('trasfondo','Trasfondo',OPC.trasfondo)}${S('alineamiento','Alineamiento',OPC.alineamiento)}${F('xp','Puntos de experiencia','number')}`;
+}
 function T(path,label,ph=''){
   return `<label class="f">${label}<textarea data-p="${path}" placeholder="${esc(ph)}">${esc(C()[path])}</textarea></label>`;
 }
@@ -593,9 +633,8 @@ function renderSheet(){
   <div class="card"><h2>Identidad</h2>
   <div class="bigpor" style="--cc:${ccOf(c)}"><button class="por" data-pic="1" aria-label="Elegir imagen">${pic(c)}</button>
    <div class="grid" style="gap:6px"><button class="btn sm" data-pic="1">${c.img?'Cambiar imagen':'Subir imagen del personaje'}</button>${c.img?'<button class="btn sm ghost" id="noPic">Quitar imagen</button>':''}<span class="note">Una foto o dibujo de tu personaje desde la galería del celu.</span></div></div>
-  <div class="grid g2 g4w">
-   ${F('nombre','Nombre','text')}${F('clase','Clase')}${F('subclase','Subclase')}${F('nivel','Nivel','number')}
-   ${F('especie','Especie')}${F('trasfondo','Trasfondo')}${F('alineamiento','Alineamiento')}${F('xp','Puntos de experiencia','number')}
+  <div class="grid g2 g4w" id="ident">
+   ${identSel()}
   </div></div>
 
   <div class="card"><h2>Características</h2>
@@ -730,6 +769,11 @@ sheet.addEventListener('input',e=>{
 sheet.addEventListener('change',e=>{const t=e.target;
   if(t.id==='spMine'||t.id==='spLv'){spellSearch();return}
   if(t.dataset.p==='lanz'){C().lanz=t.value;refreshCalc();save()}
+  if(t.tagName==='SELECT'&&['clase','subclase','especie','linaje','trasfondo','alineamiento'].includes(t.dataset.p)){const c=C();
+    if(t.dataset.p==='clase'&&c.subclase&&!keyOf(subOpts(c),c.subclase))c.subclase='';
+    if(t.dataset.p==='especie'&&c.linaje&&!keyOf(linOpts(c),c.linaje))c.linaje='';
+    if(['clase','especie'].includes(t.dataset.p))$('#ident').innerHTML=identSel();
+    renderCharSel();save()}
   if(t.dataset.slot){C().slots[t.dataset.slot]=Math.max(0,Math.min(9,Number(t.value)||0));save();renderSheet()}
   if(t.dataset.p==='nivel'){renderSheet()}
 });
