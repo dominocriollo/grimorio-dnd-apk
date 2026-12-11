@@ -17,7 +17,11 @@ if (conFirebase) {
   const bienvenida = fs.readFileSync(path.join(raiz, 'app-src', 'bienvenida.js'), 'utf8')
     .replace('var LOGO = __LOGO__', () => 'var LOGO = ' + JSON.stringify(logo))
     .replace('var FONT = __FONT__', () => 'var FONT = ' + JSON.stringify(fuente));
-  extra = '<script>\n' + puente + '\n</script>\n<script>\n' + bienvenida + '\n</script>';
+  // Núcleo de Capacitor (registerPlugin): el puente lo necesita para hablar con los plugins
+  // nativos. Sin esto, el login, la carátula y el micrófono no funcionan dentro del APK.
+  const nucleo = fs.readFileSync(path.join(raiz, 'node_modules', '@capacitor', 'core', 'dist', 'capacitor.js'), 'utf8')
+    .replace(/\/\/# sourceMappingURL=.*$/m, '');
+  extra = '<script>\n' + nucleo + '\n</script>\n<script>\n' + puente + '\n</script>\n<script>\n' + bienvenida + '\n</script>';
 } else {
   extra = '<style>/* APK sin Firebase: sin login */ .gbtn{display:none!important}</style>';
 }

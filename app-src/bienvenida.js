@@ -41,6 +41,8 @@
     '#bv .sub{font:700 13px Inter,sans-serif;letter-spacing:.42em;color:#e0a94a;margin-top:8px;padding-left:.42em}' +
     '#bv .tl{color:#b5a7cc;font-size:14.5px;margin:16px auto 0;max-width:300px}' +
     '#bv .s{justify-content:center}' +
+    '#bv .son{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff14;color:#e9e0fb;display:grid;place-items:center}' +
+    '#bv .son svg{width:22px;height:22px}' +
     '#bv .hola{color:#e0a94a;font-weight:600;font-size:14.5px;margin:18px 0 0;min-height:22px}' +
     '#bv .s .lg{width:180px;height:180px;animation:bvin .9s cubic-bezier(.2,1.4,.4,1) both}' +
     '#bv .s .ttl{margin-top:26px}' +
@@ -81,6 +83,7 @@
     '@keyframes bvin{from{opacity:0;transform:scale(.8)}}@keyframes bvfl{to{transform:scale(1.08,.92) rotate(3deg)}}@keyframes bvdot{50%{opacity:.25}}@keyframes bvsp{to{transform:rotate(360deg)}}' +
     '@media (prefers-reduced-motion:reduce){#bv *{animation:none!important}}';
   var cssTarjeta =
+    '#acct.off{display:none!important}' +
     '.bv-acct{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
     '.bv-acct button{border:1.5px solid color-mix(in srgb,currentColor 35%,transparent)!important;background:transparent!important;color:inherit!important;border-radius:999px;padding:8px 14px;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}';
 
@@ -95,6 +98,7 @@
       '<p class="tl">Tus héroes, tus conjuros y todas las reglas, en el bolsillo.</p>' +
       '<p class="hola"></p>' +
       '<div class="dots"><i></i><i></i><i></i></div>' +
+      '<button class="son" data-a="sonido" aria-label="Silenciar la música"></button>' +
     '</section>' +
     '<section class="sc w">' +
       L() + '<p class="ttl">¡Bienvenido,<br>aventurero!</p>' +
@@ -106,7 +110,7 @@
         '<div class="err" data-e="w" role="alert"></div>' +
         '<div class="or">o</div>' +
         '<button class="btn bo" data-a="invitado">Entrar como invitado</button>' +
-        '<p class="sm">Como invitado tus héroes se guardan solo en este celular. Puedes crear tu cuenta cuando quieras desde la pantalla de Héroes.</p>' +
+        '<p class="sm">Como invitado tus héroes se guardan solo en este celular. Cada vez que abras la app vas a poder crear tu cuenta.</p>' +
       '</div>' +
     '</section>' +
     '<section class="sc f crear">' +
@@ -125,6 +129,93 @@
       '<button class="lk" data-a="invitado">Volver y <b>entrar como invitado</b></button>' +
     '</section>';
 
+
+  // Música de la carátula: generada en el momento con Web Audio (sin archivos ni derechos).
+  // Tambores de guerra, un tañido de campana, un drone grave y un coro oscuro en re menor.
+  var K_SON = 'grimorio-intro-sonido', musicaActual = null;
+  function musica() {
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    var ac; try { ac = new C(); } catch (_) { return null; }
+    var t0 = ac.currentTime + 0.08;
+    var master = ac.createGain(); master.gain.value = 0.0001; master.connect(ac.destination);
+    master.gain.exponentialRampToValueAtTime(0.9, t0 + 0.6);
+    // reverberación de cripta
+    var rev = ac.createConvolver(), len = ac.sampleRate * 3.2, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    rev.buffer = ir; var rg = ac.createGain(); rg.gain.value = 0.55; rev.connect(rg); rg.connect(master);
+    function salida(g, mojado) { g.connect(master); if (mojado) { var w = ac.createGain(); w.gain.value = mojado; g.connect(w); w.connect(rev); } }
+    var ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), rd = ruido.getChannelData(0);
+    for (var j = 0; j < rd.length; j++) rd[j] = Math.random() * 2 - 1;
+    function hz(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+    // drone grave (re)
+    [38, 45, 26].forEach(function (n, k) {
+      var o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = 'sawtooth'; o.frequency.value = hz(n); o.detune.value = k * 7 - 7;
+      f.type = 'lowpass'; f.frequency.setValueAtTime(90, t0); f.frequency.linearRampToValueAtTime(420, t0 + 5); f.Q.value = 6;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(k === 2 ? 0.16 : 0.09, t0 + 2.5);
+      o.connect(f); f.connect(g); salida(g, 0.4); o.start(t0); o.stop(t0 + 12);
+    });
+    // tambor de guerra
+    function tambor(t, v) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.45);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.connect(g); salida(g, 0.5); o.start(t); o.stop(t + 1.5);
+      var n = ac.createBufferSource(), nf = ac.createBiquadFilter(), ng = ac.createGain();
+      n.buffer = ruido; nf.type = 'lowpass'; nf.frequency.value = 900;
+      ng.gain.setValueAtTime(v * 0.5, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      n.connect(nf); nf.connect(ng); salida(ng, 0.6); n.start(t); n.stop(t + 0.3);
+    }
+    [[0.15, 1], [1.55, 0.8], [1.85, 0.45], [2.95, 1], [3.9, 0.55], [4.1, 0.7], [4.3, 1]].forEach(function (x) { tambor(t0 + x[0], x[1]); });
+    // campana lejana
+    function campana(t, n, v) {
+      [1, 2.76, 5.4, 8.93].forEach(function (r, k) {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = hz(n) * r;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v / (k + 1.5), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.5 / (k + 1));
+        o.connect(g); salida(g, 0.9); o.start(t); o.stop(t + 5);
+      });
+    }
+    campana(t0 + 0.15, 50, 0.22); campana(t0 + 2.95, 49, 0.18);
+    // coro oscuro: re menor -> si bemol -> la (suspenso)
+    function coro(t, dur, notas, v) {
+      notas.forEach(function (n) {
+        [-9, 0, 9].forEach(function (dt) {
+          var o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+          o.type = 'sawtooth'; o.frequency.value = hz(n); o.detune.value = dt;
+          f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 1.4;
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + dur * 0.45); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+          o.connect(f); f.connect(g); salida(g, 0.8); o.start(t); o.stop(t + dur + 0.1);
+        });
+      });
+    }
+    coro(t0 + 0.5, 3.0, [50, 53, 57], 0.022);
+    coro(t0 + 3.0, 2.6, [46, 50, 53], 0.024);
+    coro(t0 + 5.0, 5.0, [45, 49, 52, 57], 0.026);
+    try { if (ac.state === 'suspended') ac.resume(); } catch (_) {}
+    var fin = setTimeout(function () { parar(); }, 11000);
+    function parar(rapido) {
+      clearTimeout(fin);
+      var t = ac.currentTime, r = rapido ? 0.4 : 1.8;
+      try { master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.exponentialRampToValueAtTime(0.0001, t + r); } catch (_) {}
+      setTimeout(function () { try { ac.close(); } catch (_) {} }, r * 1000 + 200);
+    }
+    return { ac: ac, parar: parar };
+  }
+  function iniciarMusica() {
+    if (ls(K_SON) === 'no' || musicaActual) return;
+    musicaActual = musica();
+    if (!musicaActual) return;
+    // Si el sistema no deja sonar sin tocar la pantalla, arranca con el primer toque.
+    var ac = musicaActual.ac;
+    if (ac.state !== 'running') {
+      var reintento = function () { try { ac.resume(); } catch (_) {} };
+      document.addEventListener('touchstart', reintento, { once: true, capture: true });
+      document.addEventListener('click', reintento, { once: true, capture: true });
+    }
+  }
+  function pararMusica(rapido) { if (musicaActual) { musicaActual.parar(rapido); musicaActual = null; } }
+
   var bv, st, ocupado = false, desdeApp = false;
   function $(q) { return bv.querySelector(q); }
 
@@ -142,11 +233,18 @@
     document.documentElement.style.overflow = 'hidden';
   }
   function cerrar() {
-    desdeApp = false;
+    desdeApp = false; pararMusica();
     if (!bv) return;
     bv.classList.add('out');
     document.documentElement.style.overflow = '';
     setTimeout(function () { if (bv && bv.classList.contains('out')) { bv.remove(); st.remove(); bv = null; } }, 500);
+  }
+  function iconoSonido() {
+    var b = bv && bv.querySelector('.son'); if (!b) return;
+    var no = ls(K_SON) === 'no';
+    b.setAttribute('aria-label', no ? 'Activar la música' : 'Silenciar la música');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/>' +
+      (no ? '<path d="m22 9-6 6M16 9l6 6"/>' : '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>') + '</svg>';
   }
   function error(cual, txt, ok) { var e = $('[data-e=' + cual + ']'); if (e) { e.textContent = txt || ''; e.classList.toggle('ok', !!ok); } }
   function modo(m) {
@@ -205,9 +303,13 @@
     } else if (a === 'crear' || a === 'entrar') {
       if ($('.f') && bv.getAttribute('data-v') === 'f') modo(a); else abrirForm(a);
     } else if (a === 'invitado') {
-      ls(K_INV, '1'); cerrar();
+      ss(K_INV, '1'); cerrar();
     } else if (a === 'volver') {
       if (history.state && history.state.bv === 'f') history.back(); else if (desdeApp) cerrar(); else ver('w');
+    } else if (a === 'sonido') {
+      e.stopPropagation();
+      if (ls(K_SON) === 'no') { ls(K_SON, null); iniciarMusica(); } else { ls(K_SON, 'no'); pararMusica(true); }
+      iconoSonido();
     } else if (a === 'ojo') {
       var i = $('#bv-p'); i.type = i.type === 'password' ? 'text' : 'password';
     } else if (a === 'olvide') {
@@ -227,11 +329,11 @@
   // después de iniciar sesión). Dura unos segundos o hasta que se la toca.
   var conCaratula = !ss(K_VISTO);
   try { sessionStorage.removeItem(K_VISTO); } catch (_) {}
-  if (conCaratula) ver('s');
+  if (conCaratula) { ver('s'); iconoSonido(); iniciarMusica(); }
   var espera = new Promise(function (r) {
     if (!conCaratula) return r();
-    setTimeout(r, 2800);
-    bv.querySelector('.s').addEventListener('click', r);
+    setTimeout(r, 4800);
+    bv.querySelector('.s').addEventListener('click', function (e) { if (!e.target.closest('.son')) r(); });
   });
   var usuario = Promise.race([
     Auth.getCurrentUser().then(function (r) { return r && r.user; }).catch(function () { return null; }),
@@ -243,20 +345,16 @@
     var h = bv.querySelector('.hola'); if (h) h.textContent = 'Hola de nuevo' + (n ? ', ' + n : '') + '. Toca para entrar.';
   });
   Promise.all([usuario, espera]).then(function (r) {
-    if (r[0] || ls(K_INV)) cerrar(); else ver('w');
+    if (r[0] || ss(K_INV)) cerrar(); else ver('w');
   });
 
-  // En la tarjeta de cuenta de la pantalla Héroes: email para invitados y "Cerrar sesión".
+  // Tarjeta de cuenta de la pantalla Héroes: sin cuenta no se muestra (la bienvenida ya
+  // ofrece registrarse); con cuenta se agrega "Cerrar sesión".
   function tarjeta() {
     var el = document.getElementById('acct'); if (!el || el.querySelector('.bv-acct')) return;
-    var g = el.querySelector('.gbtn');
+    if (el.querySelector('.gbtn') || el.classList.contains('wait') || el.classList.contains('off')) return;
     var box = document.createElement('div'); box.className = 'bv-acct';
-    if (g) {
-      g.removeAttribute('target'); g.setAttribute('href', '#');
-      var nota = g.nextElementSibling; if (nota && /vuelve a abrir/i.test(nota.textContent)) nota.remove();
-      box.innerHTML = '<button type="button" data-bv="email">Crear cuenta o entrar con email</button>';
-    } else if (el.classList.contains('wait')) return;
-    else box.innerHTML = '<button type="button" data-bv="salir">Cerrar sesión</button>';
+    box.innerHTML = '<button type="button" data-bv="salir">Cerrar sesión</button>';
     (el.querySelector('.ai') || el).appendChild(box);
   }
   var st2 = document.createElement('style'); st2.textContent = cssTarjeta;
